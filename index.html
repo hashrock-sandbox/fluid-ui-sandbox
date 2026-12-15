@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>滑らかなUIの比較</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-mode="fluid">
+<header class="bar">
+  <button class="btn" id="toggleLeft" aria-expanded="true" aria-controls="left">構成</button>
+  <div class="setting"><span id="lm">動き</span>
+    <div class="seg" id="modeSeg" role="group" aria-labelledby="lm">
+      <button data-value="off">なし</button><button data-value="over">やりすぎ</button><button data-value="fluid">滑らか</button>
+    </div></div>
+  <div class="setting"><span id="lp">パネル</span>
+    <div class="seg" id="panelSeg" role="group" aria-labelledby="lp">
+      <button data-value="push">押し出す</button><button data-value="overlay">重ねる</button><button data-value="avoid">必要分だけ避ける</button>
+    </div></div>
+  <div class="setting"><span id="lt">タブ</span>
+    <div class="seg" id="tabSeg" role="group" aria-labelledby="lt">
+      <button data-value="light">ライト</button><button data-value="slide">スライド</button>
+    </div></div>
+  <div class="setting"><span id="ls">速度</span>
+    <div class="seg" id="slowSeg" role="group" aria-labelledby="ls">
+      <button data-value="1">等速</button><button data-value="5">1/5</button>
+    </div></div>
+  <span class="grow"></span>
+  <button class="btn" id="toggleSheet" aria-expanded="false" aria-controls="sheet">配色</button>
+  <button class="btn" id="toggleRight" aria-expanded="false" aria-controls="right">設定</button>
+</header>
+
+<main class="editor" id="editor">
+  <div class="canvas" id="canvas">
+    <div class="page" id="page">
+      <div id="blocks"></div>
+      <div class="frame" id="frame">
+        <div class="tools" role="toolbar" aria-label="ブロックの操作">
+          <button id="grip" class="grip" aria-label="ドラッグで並べ替え" title="ドラッグで並べ替え">⠿</button>
+          <button id="up" aria-label="上へ">↑</button>
+          <button id="down" aria-label="下へ">↓</button>
+          <button id="add" aria-haspopup="true" aria-expanded="false">追加</button>
+          <button id="del">削除</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <aside class="panel left" id="left" aria-label="構成">
+    <div class="seg wide" id="tabs" role="tablist" aria-label="左パネル">
+      <button role="tab" id="tab-outline" aria-controls="page-outline" data-value="outline">構成</button>
+      <button role="tab" id="tab-parts" aria-controls="page-parts" data-value="parts">部品</button>
+      <button role="tab" id="tab-help" aria-controls="page-help" data-value="help">操作</button>
+    </div>
+    <div class="tabbody"><div class="pages" id="pages">
+      <div role="tabpanel" id="page-outline" aria-labelledby="tab-outline"></div>
+      <div role="tabpanel" id="page-parts" aria-labelledby="tab-parts"></div>
+      <div role="tabpanel" id="page-help" aria-labelledby="tab-help">
+        <p>ブロックを押すと選択、文字はその場で書き換えられます。</p>
+        <p>二本指かホイールで移動、ピンチか⌘（Ctrl）＋ホイールで拡大縮小。余白のドラッグや、スペースを押しながらのドラッグでも動かせます。</p>
+        <p>⠿ をつかむと並べ替え。シートは上端をつかんで投げられます。</p>
+        <p>動いている途中でも押したりつかんだりして、操作が止まらないか確かめてください。</p>
+      </div>
+    </div></div>
+  </aside>
+
+  <aside class="panel right" id="right" aria-label="設定">
+    <section class="acc" data-open>
+      <h3><button aria-expanded="true" aria-controls="a1">余白</button></h3>
+      <div class="fold" id="a1"><div><div class="in">
+        <span id="padLabel">上下の余白</span>
+        <button class="select" id="pad" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="padLabel pad">標準</button>
+      </div></div></div>
+    </section>
+    <section class="acc">
+      <h3><button aria-expanded="false" aria-controls="a2">文字揃え</button></h3>
+      <div class="fold" id="a2"><div><div class="in">
+        <div class="seg wide" id="alignSeg" role="group" aria-label="文字揃え"><button data-value="left">左</button><button data-value="center">中央</button><button data-value="right">右</button></div>
+      </div></div></div>
+    </section>
+    <section class="acc">
+      <h3><button aria-expanded="false" aria-controls="a3">ページ情報</button></h3>
+      <div class="fold" id="a3"><div><div class="in">
+        <label>タイトル<input value="みなと輪業"></label>
+        <label>説明<textarea rows="3">港町の自転車修理店。持ち込み当日修理。</textarea></label>
+      </div></div></div>
+    </section>
+  </aside>
+
+  <div class="scrim" id="scrim"></div>
+  <section class="sheet" id="sheet" role="dialog" aria-label="配色">
+    <button class="handle" id="handle" aria-label="配色シートの高さを切り替える"><i></i><b>配色</b></button>
+    <div class="sheetbody" id="sheetBody">
+      <div class="themes" id="themes"></div>
+      <h4>角の丸み</h4>
+      <input type="range" id="radius" min="0" max="28" value="4" aria-label="角の丸み">
+      <h4>文字の大きさ</h4>
+      <input type="range" id="fs" min="14" max="20" value="16" aria-label="文字の大きさ">
+    </div>
+  </section>
+  <div class="toast" id="toast" role="status"><span>ブロックを削除しました</span><button id="undo">元に戻す</button></div>
+</main>
+
+<footer class="note" aria-label="検討メモ">
+  <div class="noterow">
+    <nav id="chips" aria-label="UIの種類"></nav>
+    <div class="zoomer" role="group" aria-label="表示倍率">
+      <button id="zoomOut" aria-label="縮小">−</button><button id="zoomReset" title="100%に戻す">100%</button><button id="zoomIn" aria-label="拡大">＋</button><button id="zoomFit">全体</button>
+    </div>
+  </div>
+  <div class="cols" id="noteBody"></div>
+</footer>
+
+<div class="pop" id="addPop" role="menu" aria-label="追加するブロック"></div>
+<div class="pop drop" id="padPop" role="listbox" aria-label="上下の余白">
+  <button role="option" data-value="20">狭い</button><button role="option" data-value="44">標準</button><button role="option" data-value="88">広い</button>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
